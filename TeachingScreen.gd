@@ -15,6 +15,9 @@ var checkifcorrect = false
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	$Top/DialogBox.disabled = true
+	$DragandDrop/Invitation/ButtonContainer/bom.hide()
+	$DragandDrop/Invitation/ButtonContainer/church.hide()
+	$DragandDrop/Invitation/ButtonContainer/baptized.hide()
 
 func _process(_delta):
 	if checkifcorrect:
@@ -137,6 +140,10 @@ func reset():
 	follow_up()
 
 func reset_text():
+	checkifcorrect = false
+	Worldwide.numwrong = 0
+	Worldwide.is_dragging = false
+	Worldwide.selected_draggable = null
 	for label in labels:
 		label.queue_free()
 	for dro in dropables:
@@ -168,6 +175,7 @@ func _on_baptized_pressed():
 	end_lesson(3)
 
 func end_lesson(invitation):
+	reset_text()
 	global.person_done_being_taught(invitation)
 	visible = false
 	

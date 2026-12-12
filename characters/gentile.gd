@@ -28,6 +28,8 @@ var speed = 60.0
 var stop_distance = 20.0
 const ACCELERATION = 1200.0
 var home_point = Vector2()
+var approaching = false
+var conversation_accepted = false
 
 var dialog_box = preload("res://UI/dialog_box.tscn")
 
@@ -83,6 +85,14 @@ func save():
 	return save_dict
 
 func _process(delta):
+	if approaching and player.global_position.distance_to(global_position) < 85:
+		approaching = false
+		player.stop_moving()
+		if person_record:
+			global.person_being_taught(self)
+		else:
+			conversation_accepted = randf() < clampf(acceptance_factor, 0.0, 1.0)
+			create_dialog_box("stranger2" if conversation_accepted else "stranger1")
 	if state > STATE_INTERESTED:
 		var look_vector = -(global_position - player.global_position).normalized()
 		var angle = wrapi(int(look_vector.angle() / (PI/4)), 0, 8)
@@ -121,7 +131,6 @@ func received_material(type):
 			newicon.play("thinking")
 
 func done_thinking():
-	randomize()
 	var random = randf()
 	if random < acceptance_factor:
 		loved_it()
@@ -129,8 +138,7 @@ func done_thinking():
 		if not rejectionInitiated:
 			acceptance_factor = acceptance_factor * .5
 			if person_record:
-				areabook._on_person_record_pressed(first_name, last_name, location,
-			 level, xp, acceptance_factor)
+				areabook._on_person_record_pressed(first_name, last_name, location, level, xp, acceptance_factor, pamphletInvite, bomInvite, churchInvite, baptismInvite)
 			newrejection = rejectionrange.instantiate()
 			add_child(newrejection)
 			newrejection.connect("body_shape_entered", reject_player_in_range)
@@ -225,7 +233,6 @@ func update_record():
 
 func new_day():
 	newicon.play("love")
-	randomize()
 	var randnum = randf_range(0, level)
 	if pamphletInvite == 1:
 		if randnum < 1:
@@ -303,9 +310,21 @@ func create_dialog_box(text_code):
 
 func on_dialog_finished():
 	global.call_deferred("set_process_mode", Node.PROCESS_MODE_ALWAYS)
+	if conversation_accepted and not person_record:
+		create_new_person_record()
+		state = STATE_FRIEND
+		if not global.update_commitments.is_connected(new_day):
+			global.update_commitments.connect(new_day)
+		$Name.set_text(first_name + " " + last_name)
+		global.new_person_found()
+		new_person = true
+	if not conversation_accepted:
+		state = STATE_STRANGER
 	areabook._on_button_people_pressed()
 
 func create_new_person_record():
+	if newicon and newicon.animation_finished.is_connected(done_thinking):
+		newicon.animation_finished.disconnect(done_thinking)
 	person_record = global.create_new_person_record(first_name, last_name, global_position)
 	update_record()
 
@@ -352,8 +371,9 @@ func _on_hitbox_mouse_exited():
 		newicon.visible = false
 
 
-func _on_hitbox_input_event(viewport, event, shape_idx):
-	if (event is InputEventMouseButton && event.pressed):
+func _on_hitbox_input_event(viewport, event, _shape_idx):
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		state = STATE_WAITING
-		create_new_talk_range()
-		print("Waiting for player")
+		approaching = true
+		player.get_node("NavAgent").target_position = global_position
+		viewport.set_input_as_handled()

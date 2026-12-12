@@ -13,7 +13,7 @@ func set_people_present(amount, personscenes):
 	people_present = amount
 	$Church/PeoplePresent/amount.set_text(str(amount))
 	for person in personscenes:
-		var person_file = load(person.filename)
+		var person_file = load(person.scene_file_path)
 		var person_instance = person_file.instantiate()
 		$Church.add_child(person_instance)
 		print(person_instance.name)
@@ -21,9 +21,11 @@ func set_people_present(amount, personscenes):
 		win = true
 	
 	if win:
+		$Church/oneLabel.text = "Your mission week is complete!"
 		$Church/oneLabel.visible = true
 		$Church/zeroLabel.visible = false
 	else:
+		$Church/zeroLabel.text = "Your mission week is complete. Keep serving!"
 		$Church/zeroLabel.visible = true
 		$Church/oneLabel.visible = false
 
@@ -38,6 +40,7 @@ func to_weekly_accounting():
 	$Accounting/VBoxContainer2/XPBar.max_value = global.calculate_level_xp()
 	$Accounting/VBoxContainer2/XPBar.value = global.xp
 	$Accounting.visible = true
+	$Accounting/ContinueButton.text = "Finish and return to menu"
 
 func _on_continue_button_pressed():
 	emit_signal("continue_pressed")

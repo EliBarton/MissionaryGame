@@ -9,16 +9,18 @@ var talkmode = false
 var mouse_in_viewport = true
 var negative_sr = false
 var movable = true
-@onready var global = get_node("/root/Game Master")
-@onready var RSBar = get_parent().get_node("UI/RSBar")
+@onready var global = get_node_or_null("/root/Game Master")
+@onready var RSBar = get_parent().get_node_or_null("UI/RSBar")
 var spiritual_resilience = 0
 @export var apply_sr = true
 var target_pos = Vector2()
+var tutorial_target = Vector2()
 var stop_distance = 30.0
 var follow_speed = 110.0
 const ACCELERATION = 800.0
 
 func _ready():
+	tutorial_target = global_position
 	if apply_sr:
 		spiritual_resilience = BASE_SPIRITUAL_RESILIENCE + 5
 		RSBar.max_value = spiritual_resilience
@@ -26,8 +28,9 @@ func _ready():
 
 func _physics_process(delta):
 	# Get the input direction and handle the movement/deceleration.
-	target_pos = $NavAgent.get_final_position()
-	var direction = to_local($NavAgent.get_next_path_position()).normalized()
+	var in_tutorial = get_parent().name == "Tutorial"
+	target_pos = tutorial_target if in_tutorial else $NavAgent.get_final_position()
+	var direction = (target_pos - global_position).normalized() if in_tutorial else to_local($NavAgent.get_next_path_position()).normalized()
 	var distance = global_position.distance_to(target_pos)
 	
 	if distance > stop_distance:
@@ -45,8 +48,14 @@ func _physics_process(delta):
 	if velocity != Vector2.ZERO:
 		move_and_slide()
 	
-	if Input.is_action_just_pressed("shoot") and $Camera.mouse_position.distance_to(to_local(get_global_mouse_position())) < 5:
-		$NavAgent.target_position = get_global_mouse_position()
+func _unhandled_input(event):
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		var destination = get_canvas_transform().affine_inverse() * event.position
+		if get_parent().name == "Tutorial":
+			tutorial_target = destination
+		else:
+			$NavAgent.target_position = destination
+
 
 
 

@@ -32,6 +32,7 @@ func enable_main_buttons():
 
 
 func _on_new_game_pressed():
+	Worldwide.reset_session()
 	disable_main_buttons()
 	$newScreen.visible = true
 	$AnimationPlayer.play("main2new")
