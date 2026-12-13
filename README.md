@@ -18,8 +18,11 @@ Run each command with a **fresh temporary** data directory: the driver creates a
 ```sh
 XDG_DATA_HOME="$(mktemp -d)" godot --headless --path . --script res://dev/playtest.gd
 XDG_DATA_HOME="$(mktemp -d)" godot --headless --path . --script res://dev/playtest.gd -- --save-check
+XDG_DATA_HOME="$(mktemp -d)" godot --headless --path . --script res://dev/regressions.gd
 ```
 
-The first command should finish with `PASS: full week complete`, including a named lesson, pamphlet outcome, and Sunday accounting trace. The second exercises the pending invitation and resolved outcome through the main-menu load screen, then checks missing and malformed saves. Both return a nonzero exit on an assertion failure. Headless Godot 4.7.2 in the cloud environment emitted a shader compiler warning on entering the field; it did not stop the state checks. Run a rendered playtest as well to inspect layout, collision picking, animation, and readability.
+The first command should finish with `PASS: full week complete`, including a named lesson, pamphlet outcome, and Sunday accounting trace. The second exercises the pending invitation and resolved outcome through the main-menu load screen, then checks missing and malformed saves. Both return a nonzero exit on an assertion failure. Run a rendered playtest as well to inspect layout, collision picking, animation, and readability.
 
 Manual checklist: fresh menu and names → tutorial movement, companion and plane → field conversation and area-book record → lesson and pamphlet → retire to next-day outcome → reload → Sunday accounting → return to menu. Check rejection, cancellation, both follow-up outcomes, and restarting with a fresh week. Existing legacy line-oriented saves are not migrated; the load screen marks them unsupported and does not overwrite them.
+
+The focused regression uses a direct field fixture, button signals, seeded randomness and an artificially low person level to exercise cancellation and both commitment outcomes; it is not a player-input playthrough. See `dev/rendered-playtest.md` for the rendered run and remaining gaps.

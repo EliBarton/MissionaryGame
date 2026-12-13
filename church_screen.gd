@@ -21,11 +21,11 @@ func set_people_present(amount, personscenes):
 		win = true
 	
 	if win:
-		$Church/oneLabel.text = "Your mission week is complete!"
+		$Church/oneLabel.text = "Week complete!"
 		$Church/oneLabel.visible = true
 		$Church/zeroLabel.visible = false
 	else:
-		$Church/zeroLabel.text = "Your mission week is complete. Keep serving!"
+		$Church/zeroLabel.text = "Week complete!"
 		$Church/zeroLabel.visible = true
 		$Church/oneLabel.visible = false
 
@@ -40,7 +40,7 @@ func to_weekly_accounting():
 	$Accounting/VBoxContainer2/XPBar.max_value = global.calculate_level_xp()
 	$Accounting/VBoxContainer2/XPBar.value = global.xp
 	$Accounting.visible = true
-	$Accounting/ContinueButton.text = "Finish and return to menu"
+	$Accounting/ContinueButton.text = "Finish"
 
 func _on_continue_button_pressed():
 	emit_signal("continue_pressed")
