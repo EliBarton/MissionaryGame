@@ -25,7 +25,7 @@ func start_session():
 		diligence = int(data.skills[2])
 		var game = get_node("/root/Game Master")
 		for key in ["day", "level", "xp", "xp_total", "newpeeps", "atchurch", "ondate", "baptized"]:
-			game.set(key, data.game[key])
+			game.set(key, int(data.game[key]) if key in ["day", "level", "newpeeps", "atchurch", "ondate", "baptized"] else data.game[key])
 		var field = game.get_node("SubViewportContainer/SubViewport/Level")
 		for id in data.people:
 			var person = field.get_node_or_null(NodePath(id))
@@ -33,7 +33,7 @@ func start_session():
 				continue
 			var saved = data.people[id]
 			for key in ["level", "xp", "xp_total", "acceptance_factor", "last_taught_day", "kept_last_commitment", "pamphletInvite", "bomInvite", "churchInvite", "baptismInvite", "new_person"]:
-				person.set(key, saved[key])
+				person.set(key, int(saved[key]) if key in ["level", "xp", "xp_total", "last_taught_day", "pamphletInvite", "bomInvite", "churchInvite", "baptismInvite"] else saved[key])
 			if saved.has_record:
 				person.create_new_person_record()
 				person.state = person.STATE_FRIEND

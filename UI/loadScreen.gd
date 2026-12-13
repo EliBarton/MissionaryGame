@@ -33,7 +33,7 @@ func save_selected(button):
 		$LoadButton.disabled = true
 		$VBoxContainer/DayLabel.set_text("Invalid or unsupported save")
 	else:
-		$VBoxContainer/DayLabel.set_text("Day " + str(data.game.day))
+		$VBoxContainer/DayLabel.set_text("Day " + str(int(data.game.day)))
 
 
 func _on_load_button_pressed():
