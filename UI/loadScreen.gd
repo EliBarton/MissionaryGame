@@ -28,15 +28,12 @@ func save_selected(button):
 		i.disabled = false
 	button.disabled = true
 	selected_save = button.text + ".save"
-	var f = FileAccess.open("user://saves/" + selected_save, FileAccess.READ)
-	while f.get_position() < f.get_length():
-		var json_string = f.get_line()
-		var json = JSON.new()
-		json.parse(json_string)
-		var node_data = json.get_data()
-		if node_data.keys().has("day"):
-			$VBoxContainer/DayLabel.set_text("Day " + str(node_data["day"] + 1))
-			return
+	var data = Worldwide.read_save("user://saves/" + selected_save)
+	if data.is_empty():
+		$LoadButton.disabled = true
+		$VBoxContainer/DayLabel.set_text("Invalid or unsupported save")
+	else:
+		$VBoxContainer/DayLabel.set_text("Day " + str(int(data.game.day)))
 
 
 func _on_load_button_pressed():

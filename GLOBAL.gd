@@ -9,7 +9,7 @@ var people_at_church = []
 var church_screen = preload("res://church_screen.tscn")
 const STARTPLACE = Vector2(1450, 580)
 
-var day : int = 0
+var day : int = 1
 
 var level = 1
 var xp = 0
@@ -29,7 +29,7 @@ signal update_commitments
 func _ready():
 	Worldwide.start_session()
 	if day > 1:
-		new_day()
+		$UI/Areabook/ColorRect/ProgressBar/Label.set_text("DAY " + str(day))
 	$SubViewportContainer/SubViewport/Level.process_mode = Node.PROCESS_MODE_DISABLED
 	$UI/DayScreen/Label.set_text("DAY " + str(day))
 	$AnimationPlayer.play("beginning")
@@ -94,6 +94,8 @@ func person_done_being_taught(invitation):
 	if invitation != null:
 		person_taught.lesson_over()
 		lessons += 1
+		if Worldwide.autosave:
+			Worldwide.save_game()
 	$SubViewportContainer/SubViewport/Level.process_mode = Node.PROCESS_MODE_INHERIT
 	
 	
@@ -101,8 +103,6 @@ func person_done_being_taught(invitation):
 
 
 func new_day():
-	if Worldwide.autosave:
-		Worldwide.save_game()
 	day += 1
 	$UI/Areabook.visible = true
 	$UI/TeachingScreen.visible = false
@@ -114,6 +114,8 @@ func new_day():
 	$AnimationPlayer.play("new_day")
 	$UI/DayScreen.new_day()
 	emit_signal("update_commitments")
+	if Worldwide.autosave:
+		Worldwide.save_game()
 	if day % 7 == 0:
 		#await wait(1)
 		$UI.visible = false
@@ -229,9 +231,8 @@ func open_areabook():
 	$BookTogglePlayer.play_backwards("close_areabook")
 
 func end_sunday():
-	print("Sunday over!")
-	$UI.visible = true
-	new_day()
+	Worldwide.reset_session()
+	get_tree().change_scene_to_file("res://UI/main_menu.tscn")
 
 func update_names():
 	$UI/Areabook.update_names()
